@@ -18,6 +18,7 @@ struct PassManualEntryView: View {
     @Environment(\.savePassUseCase) private var savePassUseCase
     @Environment(\.onPassSaved) private var onPassSaved
     @StateObject private var viewModel = PassRegistrationViewModel()
+    @StateObject private var reminderPermission = RegistrationReminderPermission()
 
     // MARK: - Date Picker | 시작일·종료일
     private enum DateField: Equatable { case start, end }
@@ -132,6 +133,9 @@ struct PassManualEntryView: View {
                 // MARK: - Number | 선택
                 PassEntryTextField(label: "이용권 번호 (선택)", placeholder: "이용권 번호를 입력해주세요.", text: $viewModel.passNumber)
 
+                // MARK: - Reminder | 항목별 알림 설정
+                RegistrationReminderSection(viewModel: viewModel, permission: reminderPermission)
+
                 // MARK: - Image | 쿠폰과 동일한 공통 이미지 영역
                 RegistrationImageSection(
                     itemName: "이용권",
@@ -177,6 +181,7 @@ struct PassManualEntryView: View {
                     }
                 }
 
+
                 Text("이름, 시작일, 종료일은 필수 입력 항목이에요.")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColor.textSecondary)
@@ -185,7 +190,9 @@ struct PassManualEntryView: View {
                 Button {
                     hideKeyboard()
                     guard let savePassUseCase, let onPassSaved else { return }
-                    if let savedItem = viewModel.savePass(using: savePassUseCase, editingItem: editingItem) { onPassSaved(savedItem) }
+                    reminderPermission.save(hasReminder: !viewModel.reminders.isEmpty) {
+                        if let savedItem = viewModel.savePass(using: savePassUseCase, editingItem: editingItem) { onPassSaved(savedItem) }
+                    }
                 } label: {
                     Text(viewModel.isSaving ? "저장 중..." : (editingItem == nil ? "이용권 저장" : "수정 완료"))
                         .font(.headline)
@@ -196,7 +203,7 @@ struct PassManualEntryView: View {
                                     in: RoundedRectangle(cornerRadius: AppRadius.card))
                 }
                 .buttonStyle(.plain)
-                .disabled(!canSubmit)
+                .disabled(!canSubmit || reminderPermission.isChecking)
                 .padding(.top, AppSpacing.medium)
             }
             .padding(.horizontal, AppSpacing.screenHorizontal)

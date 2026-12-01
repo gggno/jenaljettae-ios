@@ -10,21 +10,34 @@ import Combine
 
 // MARK: - Pass Registration ViewModel | 이용권 입력 상태 및 저장 관리
 @MainActor
-final class PassRegistrationViewModel: ObservableObject {
+final class PassRegistrationViewModel: ObservableObject, RegistrationReminderManaging {
     // MARK: - Input State | 이용권 입력값
     @Published var passTitle = ""
     @Published var place = ""
     @Published var startDate: Date?
     @Published var endDate: Date?
+    @Published private(set) var reminders: [ItemReminder] = [ItemReminder.initial(for: .pass)]
     @Published var passNumber = ""
     @Published var memo = ""
     @Published private(set) var imageData: Data?
+
+    // MARK: - Reminder Context | 등록 유형 및 공통 알림 상태 연결
+    var reminderType: ManagedItemType { .pass }
+    var reminderTarget: ItemReminderTarget { .deadline(endDate) }
+    var hasScheduleTime: Bool { false }
+    func replaceReminderSelection(with values: [ItemReminder]) { reminders = values }
 
     // MARK: - Save State | 저장 진행·완료·오류 상태
     @Published private(set) var isSaving = false
     @Published private(set) var hasSaved = false
     @Published var showsSaveError = false
     @Published private(set) var saveErrorMessage = ""
+
+    // MARK: - Save Alert Title | 지난 알림일 때 안내 제목 구분
+    var saveErrorTitle: String {
+        saveErrorMessage == ReminderSaveValidationError.pastFireDate.localizedDescription
+            ? "알림 시간을 확인해 주세요" : "이용권 저장 실패"
+    }
 
     // MARK: - Validation | 이름과 이용 기간 검증
     var isInvalidDateRange: Bool {
@@ -34,7 +47,8 @@ final class PassRegistrationViewModel: ObservableObject {
 
     var canSave: Bool {
         !passTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        startDate != nil && endDate != nil && !isInvalidDateRange && !isSaving && !hasSaved
+        startDate != nil && endDate != nil && !isInvalidDateRange &&
+        reminders.isValidReminderSelection && !isSaving && !hasSaved
     }
 
     // MARK: - Edit Item | 기존 이용권 정보 적용
@@ -47,6 +61,7 @@ final class PassRegistrationViewModel: ObservableObject {
         passNumber = item.couponNumber ?? ""
         memo = item.memo ?? ""
         imageData = item.imageData
+        reminders = item.reminders
     }
 
     // MARK: - Image | 이미지 선택·제거
@@ -56,7 +71,6 @@ final class PassRegistrationViewModel: ObservableObject {
     // MARK: - Save | 입력값을 PassDraft로 변환하여 저장
     func savePass(using useCase: SavePassUseCase, editingItem: ManagedItem? = nil) -> ManagedItem? {
         guard canSave else { return nil }
-
         isSaving = true
         defer { isSaving = false }
 
@@ -71,7 +85,8 @@ final class PassRegistrationViewModel: ObservableObject {
         )
 
         do {
-            let item = try useCase.execute(draft: draft, editingItem: editingItem)
+            try ValidateReminderBeforeSavingUseCase().execute(reminders: reminders, target: .deadline(endDate))
+            let item = try useCase.execute(draft: draft, editingItem: editingItem, reminders: reminders)
             hasSaved = true
             return item
         } catch {

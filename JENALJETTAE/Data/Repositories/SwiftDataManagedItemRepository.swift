@@ -41,13 +41,15 @@ final class SwiftDataManagedItemRepository: ManagedItemRepository {
                 subscriptionCycle: entity.subscriptionCycle.flatMap(SubscriptionCycle.init(rawValue:)),
                 subscriptionAmount: entity.subscriptionAmount,
                 scheduleTimeMinutes: entity.scheduleTimeMinutes,
-                createdAt: entity.createdAt
+                createdAt: entity.createdAt,
+                reminders: entity.remindersData.flatMap { try? JSONDecoder().decode([ItemReminder].self, from: $0) } ?? []
             )
         }
     }
 
     // MARK: - Save | 최초 저장 시 생성일 기록, 수정 시 유지
     func saveItem(_ item: ManagedItem) throws {
+        let remindersData: Data? = item.reminders.isEmpty ? nil : try JSONEncoder().encode(item.reminders)
         let id = item.id
         let descriptor = FetchDescriptor<ManagedItemEntity>(
             predicate: #Predicate { $0.id == id }
@@ -65,6 +67,7 @@ final class SwiftDataManagedItemRepository: ManagedItemRepository {
             entity.subscriptionCycle = item.subscriptionCycle?.rawValue
             entity.subscriptionAmount = item.subscriptionAmount
             entity.scheduleTimeMinutes = item.scheduleTimeMinutes
+            entity.remindersData = remindersData
 
             // 최초 등록일은 변경하지 않음
         } else {
@@ -80,7 +83,8 @@ final class SwiftDataManagedItemRepository: ManagedItemRepository {
                 imageData: item.imageData,
                 subscriptionCycle: item.subscriptionCycle?.rawValue,
                 subscriptionAmount: item.subscriptionAmount,
-                scheduleTimeMinutes: item.scheduleTimeMinutes
+                scheduleTimeMinutes: item.scheduleTimeMinutes,
+                remindersData: remindersData
             )
 
             entity.createdAt = item.createdAt ?? Date()

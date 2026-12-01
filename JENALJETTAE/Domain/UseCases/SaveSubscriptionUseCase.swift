@@ -30,7 +30,7 @@ struct SaveSubscriptionUseCase {
     init(repository: any ManagedItemRepository) { self.repository = repository }
 
     // MARK: - Execute | 구독 정보 생성 후 SwiftData에 저장
-    func execute(draft: SubscriptionDraft, editingItem: ManagedItem? = nil) throws -> ManagedItem {
+    func execute(draft: SubscriptionDraft, editingItem: ManagedItem? = nil, reminders: [ItemReminder] = []) throws -> ManagedItem {
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { throw SaveSubscriptionError.emptyTitle }
         guard let subscriptionStartDate = draft.subscriptionStartDate else { throw SaveSubscriptionError.missingSubscriptionStartDate }
@@ -46,7 +46,8 @@ struct SaveSubscriptionUseCase {
             memo: optionalText(draft.memo),
             imageData: draft.imageData,
             subscriptionCycle: draft.cycle,
-            subscriptionAmount: draft.amount
+            subscriptionAmount: draft.amount,
+            reminders: reminders
         )
 
         try repository.saveItem(item)

@@ -38,7 +38,7 @@ struct SavePassUseCase {
     }
 
     // MARK: - Execute | 필수값 검증 후 이용권 생성 및 저장
-    func execute(draft: PassDraft, editingItem: ManagedItem? = nil) throws -> ManagedItem {
+    func execute(draft: PassDraft, editingItem: ManagedItem? = nil, reminders: [ItemReminder] = []) throws -> ManagedItem {
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !title.isEmpty else { throw SavePassError.emptyTitle }
@@ -61,7 +61,8 @@ struct SavePassUseCase {
             endDate: calendar.startOfDay(for: endDate),
             couponNumber: optionalText(draft.passNumber),
             memo: optionalText(draft.memo),
-            imageData: draft.imageData
+            imageData: draft.imageData,
+            reminders: reminders
         )
 
         // MARK: - Save | 기존 Repository를 통해 SwiftData에 저장

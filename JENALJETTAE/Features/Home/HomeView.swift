@@ -12,13 +12,23 @@ struct HomeView: View {
     @StateObject private var viewModel: HomeViewModel
     private let repository: any ManagedItemRepository
 
-    @State private var showsRegistrationTypeSelection = false
-    @State private var selectedDetailID: UUID?
-    @State private var showsDetail = false
+    // MARK: - Navigation State | 메인 화면에서 전달받은 이동 및 등록 상태
+    @Binding private var navigationPath: [HomeNavigationRoute]
+    @Binding private var showsRegistrationTypeSelection: Bool
 
-    // MARK: - Dependency Injection | Repository로 홈 ViewModel 생성
-    init(repository: any ManagedItemRepository) {
+    private let onRegistrationDismiss: () -> Void
+
+    // MARK: - Dependency Injection | Repository 및 화면 이동 상태 연결
+    init(
+        repository: any ManagedItemRepository,
+        navigationPath: Binding<[HomeNavigationRoute]>,
+        showsRegistrationTypeSelection: Binding<Bool>,
+        onRegistrationDismiss: @escaping () -> Void
+    ) {
         self.repository = repository
+        self._navigationPath = navigationPath
+        self._showsRegistrationTypeSelection = showsRegistrationTypeSelection
+        self.onRegistrationDismiss = onRegistrationDismiss
         _viewModel = StateObject(wrappedValue: HomeViewModel(repository: repository))
     }
 
@@ -47,8 +57,7 @@ struct HomeView: View {
                         selectedDate: viewModel.selectedDate,
                         events: viewModel.filteredEvents,
                         onEventTap: { id in
-                            selectedDetailID = id
-                            showsDetail = true
+                            navigationPath.append(.detail(id))
                         }
                     )
                     .padding(.horizontal, AppSpacing.screenHorizontal)
@@ -75,26 +84,38 @@ struct HomeView: View {
         }
 
         // MARK: - Registration | 쿠폰·이용권·구독·일정 등록 유지
-        .fullScreenCover(isPresented: $showsRegistrationTypeSelection) {
+        .fullScreenCover(isPresented: $showsRegistrationTypeSelection, onDismiss: onRegistrationDismiss) {
             NavigationStack { RegistrationTypeSelectionView() }
                 .environment(\.saveCouponUseCase, SaveCouponUseCase(repository: repository))
                 .environment(\.onCouponSaved, { savedItem in
+                    ManagedItemNotificationSyncService.shared.itemSaved(savedItem)
+
                     viewModel.reload()
                     if let expiryDate = savedItem.endDate { viewModel.pickDate(expiryDate) }
+
                     showsRegistrationTypeSelection = false
                 })
+
                 .environment(\.savePassUseCase, SavePassUseCase(repository: repository))
                 .environment(\.onPassSaved, { savedItem in
+                    ManagedItemNotificationSyncService.shared.itemSaved(savedItem)
+
                     viewModel.reload()
                     if let endDate = savedItem.endDate { viewModel.pickDate(endDate) }
+
                     showsRegistrationTypeSelection = false
                 })
+
                 .environment(\.saveSubscriptionUseCase, SaveSubscriptionUseCase(repository: repository))
                 .environment(\.onSubscriptionSaved, { savedItem in
+                    ManagedItemNotificationSyncService.shared.itemSaved(savedItem)
+
                     viewModel.reload()
+
                     // MARK: - Subscription Navigation | 시작일 또는 다음 예정 결제일
                     let today = Calendar.current.startOfDay(for: Date())
                     let startDate = Calendar.current.startOfDay(for: savedItem.startDate)
+
                     if startDate >= today {
                         viewModel.pickDate(startDate)
                     } else if let nextBillingDate = savedItem.subscriptionCycle?
@@ -103,24 +124,40 @@ struct HomeView: View {
                     } else {
                         viewModel.pickDate(startDate)
                     }
+
                     showsRegistrationTypeSelection = false
                 })
+
                 .environment(\.saveScheduleUseCase, SaveScheduleUseCase(repository: repository))
                 .environment(\.onScheduleSaved, { savedItem in
+                    ManagedItemNotificationSyncService.shared.itemSaved(savedItem)
+
                     viewModel.reload()
                     viewModel.pickDate(savedItem.startDate)
+
                     showsRegistrationTypeSelection = false
                 })
         }
 
-        // MARK: - Item Detail | 선택한 항목을 ID로 조회하여 표시
-        .navigationDestination(isPresented: $showsDetail) {
-            if let selectedDetailID {
-                ManagedItemDetailView(itemID: selectedDetailID, repository: repository, onItemChanged: { viewModel.reload() })
+        // MARK: - Navigation Destination | 상세 화면 및 통합 알림 항목 목록 이동
+        .navigationDestination(for: HomeNavigationRoute.self) { route in
+            switch route {
+            case .detail(let id):
+                ManagedItemDetailView(itemID: id, repository: repository, onItemChanged: { viewModel.reload() })
+                    .id(id)
+                    .toolbar(.hidden, for: .tabBar)
+
+            case .notificationItems(let ids):
+                NotificationItemListView(itemIDs: ids, repository: repository)
+                    .toolbar(.hidden, for: .tabBar)
             }
         }
-        // MARK: - Tab Bar Visibility | 상세화면 이동 상태를 홈에서 관리
-        .toolbar(showsDetail ? .hidden : .visible, for: .tabBar)
+
+        // MARK: - Tab Bar Visibility | 화면 이동 경로에 따라 하단 탭바 표시
+        .toolbar(navigationPath.isEmpty ? .visible : .hidden, for: .tabBar)
+
+        // MARK: - Notification Recovery | 앱 실행 및 복귀 시 알림 예약 점검
+        .modifier(HomeNotificationRecoveryModifier(repository: repository))
     }
 
     // MARK: - Add Toolbar Button | 등록 유형 선택 화면 열기
@@ -150,5 +187,15 @@ private struct HomeScrollEdgeStyle: ViewModifier {
 
 // MARK: - Preview | 홈 화면 미리보기
 #Preview {
-    NavigationStack { HomeView(repository: SampleManagedItemRepository()) }
+    @Previewable @State var path: [HomeNavigationRoute] = []
+    @Previewable @State var showsRegistration = false
+
+    NavigationStack(path: $path) {
+        HomeView(
+            repository: SampleManagedItemRepository(),
+            navigationPath: $path,
+            showsRegistrationTypeSelection: $showsRegistration,
+            onRegistrationDismiss: {}
+        )
+    }
 }

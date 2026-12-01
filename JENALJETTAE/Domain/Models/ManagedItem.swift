@@ -37,6 +37,9 @@ struct ManagedItem: Identifiable {
     // MARK: - Created At | 최초 등록 시각
     let createdAt: Date?
 
+    // MARK: - Reminders | 항목별 선택 알림 최대 2개
+    let reminders: [ItemReminder]
+
     init(
         id: UUID = UUID(),
         type: ManagedItemType,
@@ -50,7 +53,8 @@ struct ManagedItem: Identifiable {
         subscriptionCycle: SubscriptionCycle? = nil,
         subscriptionAmount: Int? = nil,
         scheduleTimeMinutes: Int? = nil,
-        createdAt: Date? = nil
+        createdAt: Date? = nil,
+        reminders: [ItemReminder] = []
     ) {
         self.id = id
         self.type = type
@@ -65,5 +69,6 @@ struct ManagedItem: Identifiable {
         self.subscriptionAmount = subscriptionAmount
         self.scheduleTimeMinutes = scheduleTimeMinutes
         self.createdAt = createdAt
+        self.reminders = reminders
     }
 }

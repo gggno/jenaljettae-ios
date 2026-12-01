@@ -20,6 +20,7 @@ struct ScheduleManualEntryView: View {
     @Environment(\.onScheduleSaved) private var onScheduleSaved
 
     @StateObject private var viewModel = ScheduleRegistrationViewModel()
+    @StateObject private var reminderPermission = RegistrationReminderPermission()
 
     // MARK: - Date State | 시작일·종료일 선택
     private enum DateField: Equatable {
@@ -287,6 +288,9 @@ struct ScheduleManualEntryView: View {
                     }
                 }
 
+                // MARK: - Reminder | 항목별 알림 설정
+                RegistrationReminderSection(viewModel: viewModel, permission: reminderPermission)
+
                 // MARK: - Image | 공통 이미지 등록 UI
                 RegistrationImageSection(
                     itemName: "일정",
@@ -343,6 +347,7 @@ struct ScheduleManualEntryView: View {
                     }
                 }
 
+
                 // MARK: - Required Notice | 필수 입력 안내
                 Text("일정명, 시작일, 종료일은 필수 입력 항목이에요.")
                     .font(AppTypography.caption)
@@ -355,8 +360,10 @@ struct ScheduleManualEntryView: View {
                     guard let saveScheduleUseCase,
                           let onScheduleSaved else { return }
 
-                    if let item = viewModel.save(using: saveScheduleUseCase, editingItem: editingItem) {
-                        onScheduleSaved(item)
+                    reminderPermission.save(hasReminder: !viewModel.reminders.isEmpty) {
+                        if let item = viewModel.save(using: saveScheduleUseCase, editingItem: editingItem) {
+                            onScheduleSaved(item)
+                        }
                     }
                 } label: {
                     Text(viewModel.isSaving ? "저장 중..." : (editingItem == nil ? "일정 저장" : "수정 완료"))
@@ -372,7 +379,7 @@ struct ScheduleManualEntryView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .disabled(!canSubmit)
+                .disabled(!canSubmit || reminderPermission.isChecking)
                 .padding(.top, AppSpacing.medium)
             }
             .padding(.horizontal, AppSpacing.screenHorizontal)

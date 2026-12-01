@@ -36,7 +36,7 @@ struct SaveScheduleUseCase {
     }
 
     // MARK: - Execute | 입력값 검증 및 일정 저장
-    func execute(draft: ScheduleDraft, editingItem: ManagedItem? = nil) throws -> ManagedItem {
+    func execute(draft: ScheduleDraft, editingItem: ManagedItem? = nil, reminders: [ItemReminder] = []) throws -> ManagedItem {
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !title.isEmpty else { throw SaveScheduleError.emptyTitle }
@@ -63,7 +63,8 @@ struct SaveScheduleUseCase {
             endDate: end,
             memo: optionalText(draft.memo),
             imageData: draft.imageData,
-            scheduleTimeMinutes: draft.timeMinutes
+            scheduleTimeMinutes: draft.timeMinutes,
+            reminders: reminders
         )
 
         try repository.saveItem(item)

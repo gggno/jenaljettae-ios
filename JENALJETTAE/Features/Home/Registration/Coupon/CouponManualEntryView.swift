@@ -18,6 +18,7 @@ struct CouponManualEntryView: View {
     @Environment(\.saveCouponUseCase) private var saveCouponUseCase
     @Environment(\.onCouponSaved) private var onCouponSaved
     @StateObject private var viewModel = CouponRegistrationViewModel()
+    @StateObject private var reminderPermission = RegistrationReminderPermission()
     @State private var pickerDate = Date()
     @State private var showsDatePicker = false
     @State private var showsMemoEditor = false
@@ -254,6 +255,9 @@ struct CouponManualEntryView: View {
                         text: $viewModel.couponNumber
                     )
 
+                    // MARK: - Reminder | 항목별 알림 설정
+                    RegistrationReminderSection(viewModel: viewModel, permission: reminderPermission)
+
                     // MARK: - Memo | 메모 입력 영역 펼치기
                     VStack(alignment: .leading, spacing: AppSpacing.xSmall) {
                         Button {
@@ -286,6 +290,7 @@ struct CouponManualEntryView: View {
                         }
                     }
 
+
                     // MARK: - Required Fields Notice | 필수 입력 항목 안내
                     Text("상품명과 만료일은 필수 입력 항목이에요.")
                         .font(AppTypography.caption)
@@ -295,8 +300,10 @@ struct CouponManualEntryView: View {
                     Button {
                         hideKeyboard()
                         guard let saveCouponUseCase, let onCouponSaved else { return }
-                        if let savedItem = viewModel.saveCoupon(using: saveCouponUseCase, editingItem: editingItem) {
-                            onCouponSaved(savedItem)
+                        reminderPermission.save(hasReminder: !viewModel.reminders.isEmpty) {
+                            if let savedItem = viewModel.saveCoupon(using: saveCouponUseCase, editingItem: editingItem) {
+                                onCouponSaved(savedItem)
+                            }
                         }
                     } label: {
                         Text(viewModel.isSaving ? "저장 중..." : (editingItem == nil ? "쿠폰 저장" : "수정 완료"))
@@ -310,7 +317,7 @@ struct CouponManualEntryView: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .disabled(!canSubmit)
+                    .disabled(!canSubmit || reminderPermission.isChecking)
                     .padding(.top, AppSpacing.medium)
                 }
                 .padding(.horizontal, AppSpacing.screenHorizontal)

@@ -71,13 +71,25 @@ struct ManagedItemDetailView: View {
                         }
                 }
                 .environment(\.saveCouponUseCase, SaveCouponUseCase(repository: repository))
-                .environment(\.onCouponSaved, { _ in finishEditing() })
+                .environment(\.onCouponSaved, { savedItem in
+                    ManagedItemNotificationSyncService.shared.itemSaved(savedItem)
+                    finishEditing()
+                })
                 .environment(\.savePassUseCase, SavePassUseCase(repository: repository))
-                .environment(\.onPassSaved, { _ in finishEditing() })
+                .environment(\.onPassSaved, { savedItem in
+                    ManagedItemNotificationSyncService.shared.itemSaved(savedItem)
+                    finishEditing()
+                })
                 .environment(\.saveSubscriptionUseCase, SaveSubscriptionUseCase(repository: repository))
-                .environment(\.onSubscriptionSaved, { _ in finishEditing() })
+                .environment(\.onSubscriptionSaved, { savedItem in
+                    ManagedItemNotificationSyncService.shared.itemSaved(savedItem)
+                    finishEditing()
+                })
                 .environment(\.saveScheduleUseCase, SaveScheduleUseCase(repository: repository))
-                .environment(\.onScheduleSaved, { _ in finishEditing() })
+                .environment(\.onScheduleSaved, { savedItem in
+                    ManagedItemNotificationSyncService.shared.itemSaved(savedItem)
+                    finishEditing()
+                })
             }
         }
         .alert("항목을 삭제할까요?", isPresented: $showsDeleteConfirmation) {
@@ -121,12 +133,14 @@ struct ManagedItemDetailView: View {
         showsEditScreen = false
     }
 
-    // MARK: - Delete Item | 저장소 삭제 성공 후 홈으로 복귀
+    // MARK: - Delete Item | 저장소 삭제 성공 후 알림 취소 및 홈으로 복귀
     @MainActor
     private func deleteCurrentItem() {
         guard let item = viewModel.item else { return }
+
         do {
             try repository.deleteItem(id: item.id)
+            ManagedItemNotificationSyncService.shared.itemDeleted(id: item.id)
             onItemChanged()
             dismiss()
         } catch {

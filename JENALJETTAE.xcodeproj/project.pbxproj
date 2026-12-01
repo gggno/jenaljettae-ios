@@ -12,7 +12,18 @@
 		661780363094882D002FFD08 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 661780353094882D002FFD08 /* FirebaseCore */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		6608D7CB30B4548800A3DF02 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 66CEF5F33078B7180044BE6A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 66CEF5FA3078B7180044BE6A;
+			remoteInfo = JENALJETTAE;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		6608D7C730B4548800A3DF02 /* JENALJETTAETests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JENALJETTAETests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		66CEF5FB3078B7180044BE6A /* JENALJETTAE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JENALJETTAE.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -25,6 +36,11 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		6608D7C430B4548800A3DF02 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 		66CEF5F83078B7180044BE6A /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
@@ -56,6 +72,7 @@
 			isa = PBXGroup;
 			children = (
 				66CEF5FB3078B7180044BE6A /* JENALJETTAE.app */,
+				6608D7C730B4548800A3DF02 /* JENALJETTAETests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -63,6 +80,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		6608D7C630B4548800A3DF02 /* JENALJETTAETests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6608D7CD30B4548800A3DF02 /* Build configuration list for PBXNativeTarget "JENALJETTAETests" */;
+			buildPhases = (
+				6608D7C330B4548800A3DF02 /* Sources */,
+				6608D7C430B4548800A3DF02 /* Frameworks */,
+				6608D7C530B4548800A3DF02 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6608D7CC30B4548800A3DF02 /* PBXTargetDependency */,
+			);
+			name = JENALJETTAETests;
+			productName = JENALJETTAETests;
+			productReference = 6608D7C730B4548800A3DF02 /* JENALJETTAETests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		66CEF5FA3078B7180044BE6A /* JENALJETTAE */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 66CEF6063078B7190044BE6A /* Build configuration list for PBXNativeTarget "JENALJETTAE" */;
@@ -93,9 +128,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2710;
 				TargetAttributes = {
+					6608D7C630B4548800A3DF02 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 66CEF5FA3078B7180044BE6A;
+					};
 					66CEF5FA3078B7180044BE6A = {
 						CreatedOnToolsVersion = 27.0;
 					};
@@ -120,11 +159,17 @@
 			projectRoot = "";
 			targets = (
 				66CEF5FA3078B7180044BE6A /* JENALJETTAE */,
+				6608D7C630B4548800A3DF02 /* JENALJETTAETests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		6608D7C530B4548800A3DF02 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
 		66CEF5F93078B7180044BE6A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
@@ -133,6 +178,11 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6608D7C330B4548800A3DF02 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 		66CEF5F73078B7180044BE6A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
@@ -140,7 +190,59 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		6608D7CC30B4548800A3DF02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 66CEF5FA3078B7180044BE6A /* JENALJETTAE */;
+			targetProxy = 6608D7CB30B4548800A3DF02 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		6608D7CE30B4548800A3DF02 /* Debug configuration for PBXNativeTarget "JENALJETTAETests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VMAWA3XBC6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.geunho.JENALJETTAETests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JENALJETTAE.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/JENALJETTAE";
+			};
+			name = Debug;
+		};
+		6608D7CF30B4548800A3DF02 /* Release configuration for PBXNativeTarget "JENALJETTAETests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VMAWA3XBC6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.geunho.JENALJETTAETests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JENALJETTAE.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/JENALJETTAE";
+			};
+			name = Release;
+		};
 		66CEF6043078B7190044BE6A /* Debug configuration for PBXProject "JENALJETTAE" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -347,6 +449,14 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		6608D7CD30B4548800A3DF02 /* Build configuration list for PBXNativeTarget "JENALJETTAETests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6608D7CE30B4548800A3DF02 /* Debug configuration for PBXNativeTarget "JENALJETTAETests" */,
+				6608D7CF30B4548800A3DF02 /* Release configuration for PBXNativeTarget "JENALJETTAETests" */,
+			);
+			defaultConfigurationName = Release;
+		};
 		66CEF5F63078B7180044BE6A /* Build configuration list for PBXProject "JENALJETTAE" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

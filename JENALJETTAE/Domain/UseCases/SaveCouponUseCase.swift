@@ -40,6 +40,7 @@ struct SaveCouponUseCase {
         couponNumber: String,
         memo: String,
         imageData: Data? = nil,
+        reminders: [ItemReminder] = [],
         editingItem: ManagedItem? = nil
     ) throws -> ManagedItem {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -55,7 +56,8 @@ struct SaveCouponUseCase {
             endDate: Calendar.current.startOfDay(for: expiryDate),
             couponNumber: optionalText(couponNumber),
             memo: optionalText(memo),
-            imageData: imageData
+            imageData: imageData,
+            reminders: reminders
         )
 
         try repository.saveItem(item)

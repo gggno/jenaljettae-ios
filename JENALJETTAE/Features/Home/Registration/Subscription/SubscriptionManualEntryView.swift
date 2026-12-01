@@ -16,6 +16,7 @@ struct SubscriptionManualEntryView: View {
     @Environment(\.saveSubscriptionUseCase) private var saveSubscriptionUseCase
     @Environment(\.onSubscriptionSaved) private var onSubscriptionSaved
     @StateObject private var viewModel = SubscriptionRegistrationViewModel()
+    @StateObject private var reminderPermission = RegistrationReminderPermission()
     // MARK: - Date State | 구독 시작일 선택
     @State private var showsDatePicker = false
     @State private var pickerDate = Date()
@@ -247,6 +248,9 @@ struct SubscriptionManualEntryView: View {
                             .foregroundStyle(AppColor.textSecondary)
                     }
                 }
+                // MARK: - Reminder | 항목별 알림 설정
+                RegistrationReminderSection(viewModel: viewModel, permission: reminderPermission)
+
                 // MARK: - Image | 쿠폰·이용권과 공통 이미지 컴포넌트 재사용
                 RegistrationImageSection(
                     itemName: "정기 구독",
@@ -288,6 +292,7 @@ struct SubscriptionManualEntryView: View {
                             .background(AppColor.inputSurface, in: RoundedRectangle(cornerRadius: AppRadius.input))
                     }
                 }
+
                 Text("서비스명, 결제 주기, 구독 시작일은 필수 입력 항목이에요.")
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColor.textSecondary)
@@ -295,7 +300,9 @@ struct SubscriptionManualEntryView: View {
                 Button {
                     hideKeyboard()
                     guard let saveSubscriptionUseCase, let onSubscriptionSaved else { return }
-                    if let item = viewModel.save(using: saveSubscriptionUseCase, editingItem: editingItem) { onSubscriptionSaved(item) }
+                    reminderPermission.save(hasReminder: !viewModel.reminders.isEmpty) {
+                        if let item = viewModel.save(using: saveSubscriptionUseCase, editingItem: editingItem) { onSubscriptionSaved(item) }
+                    }
                 } label: {
                     Text(viewModel.isSaving ? "저장 중..." : (editingItem == nil ? "정기 구독 저장" : "수정 완료"))
                         .font(.headline)
@@ -306,7 +313,7 @@ struct SubscriptionManualEntryView: View {
                                     in: RoundedRectangle(cornerRadius: AppRadius.card))
                 }
                 .buttonStyle(.plain)
-                .disabled(!canSubmit)
+                .disabled(!canSubmit || reminderPermission.isChecking)
                 .padding(.top, AppSpacing.medium)
             }
             .padding(.horizontal, AppSpacing.screenHorizontal)

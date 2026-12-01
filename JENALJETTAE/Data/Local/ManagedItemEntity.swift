@@ -32,6 +32,9 @@ final class ManagedItemEntity {
     // MARK: - Schedule Details | 일정 시작 시간
     var scheduleTimeMinutes: Int?
 
+    // MARK: - Reminder Data | 기존 항목은 nil로 안전하게 유지
+    var remindersData: Data?
+
     init(
         id: UUID = UUID(),
         type: String,
@@ -45,6 +48,7 @@ final class ManagedItemEntity {
         subscriptionCycle: String? = nil,
         subscriptionAmount: Int? = nil,
         scheduleTimeMinutes: Int? = nil,
+        remindersData: Data? = nil,
         createdAt: Date = .now
     ) {
         self.id = id
@@ -59,6 +63,7 @@ final class ManagedItemEntity {
         self.subscriptionCycle = subscriptionCycle
         self.subscriptionAmount = subscriptionAmount
         self.scheduleTimeMinutes = scheduleTimeMinutes
+        self.remindersData = remindersData
         self.createdAt = createdAt
     }
 }
