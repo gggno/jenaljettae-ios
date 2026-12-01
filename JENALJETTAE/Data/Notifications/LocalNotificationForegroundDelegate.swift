@@ -18,7 +18,8 @@ final class LocalNotificationForegroundDelegate: NSObject, UNUserNotificationCen
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
+        let enabled = await MainActor.run { ManagedItemNotificationSyncService.shared.isEnabled }
+        return enabled ? [.banner, .list, .sound] : []
     }
 
     // MARK: - Did Receive | 알림 터치 시 메인 스레드에서 화면 이동 요청

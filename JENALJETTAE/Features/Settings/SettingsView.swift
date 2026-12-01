@@ -16,11 +16,13 @@ struct SettingsView: View {
     @MainActor
     init(
         themeRepository: any ThemeRepository,
-        notificationPermissionRepository: any NotificationPermissionRepository
+        notificationPermissionRepository: any NotificationPermissionRepository,
+        managedItemRepository: any ManagedItemRepository
     ) {
         _viewModel = StateObject(wrappedValue: SettingsViewModel(
             themeRepository: themeRepository,
-            notificationPermissionRepository: notificationPermissionRepository
+            notificationPermissionRepository: notificationPermissionRepository,
+            managedItemRepository: managedItemRepository
         ))
     }
 
@@ -35,7 +37,7 @@ struct SettingsView: View {
                         .foregroundStyle(AppColor.textPrimary)
 
                     NavigationLink {
-                        SettingsPlaceholderView(title: "알림 설정")
+                        NotificationSettingsView(viewModel: viewModel)
                     } label: {
                         SettingsMenuRow(
                             icon: AppIcon.bell,
@@ -141,23 +143,6 @@ private struct SettingsMenuRow: View {
             in: RoundedRectangle(cornerRadius: AppRadius.largeCard)
         )
         .contentShape(Rectangle())
-    }
-}
-
-// MARK: - Settings Placeholder | 알림 설정 임시 화면
-private struct SettingsPlaceholderView: View {
-    let title: String
-
-    var body: some View {
-        VStack {
-            Text("설정 화면 개발 예정")
-                .font(AppTypography.body)
-                .foregroundStyle(AppColor.textSecondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(AppColor.background.ignoresSafeArea())
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

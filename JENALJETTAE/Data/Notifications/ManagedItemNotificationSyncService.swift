@@ -16,10 +16,21 @@ final class ManagedItemNotificationSyncService: ObservableObject {
     @Published private(set) var lastErrorMessage: String?
 
     private let scheduler = LocalNotificationScheduler()
+    private let settingsRepository: any NotificationSettingsRepository = UserDefaultsNotificationSettingsRepository()
+
+    var isEnabled: Bool { settingsRepository.isEnabled }
     private var pendingOperation: Task<Void, Never>?
     private var recoveryRepository: (any ManagedItemRepository)?
 
     private init() {}
+
+    // MARK: - Global Settings | 설정 저장 및 기존 예약 갱신
+    func setEnabled(_ enabled: Bool, repository: any ManagedItemRepository) async {
+        settingsRepository.setEnabled(enabled)
+        lastErrorMessage = nil
+        reconcile(repository: repository)
+        await pendingOperation?.value
+    }
 
     // MARK: - Save | 저장 성공 이후 알림을 등록·변경·취소
     func itemSaved(_ item: ManagedItem) {
@@ -88,7 +99,12 @@ final class ManagedItemNotificationSyncService: ObservableObject {
         let previous = pendingOperation
         pendingOperation = Task { @MainActor in
             await previous?.value
+            guard self.isEnabled else {
+                await self.scheduler.cancelAllManagedNotifications()
+                return
+            }
             await operation()
+            if !self.isEnabled { await self.scheduler.cancelAllManagedNotifications() }
         }
     }
 

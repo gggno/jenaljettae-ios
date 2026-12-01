@@ -157,7 +157,6 @@ struct HomeView: View {
         .toolbar(navigationPath.isEmpty ? .visible : .hidden, for: .tabBar)
 
         // MARK: - Notification Recovery | 앱 실행 및 복귀 시 알림 예약 점검
-        .modifier(HomeNotificationRecoveryModifier(repository: repository))
     }
 
     // MARK: - Add Toolbar Button | 등록 유형 선택 화면 열기

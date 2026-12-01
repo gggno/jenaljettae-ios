@@ -11,4 +11,5 @@ import Foundation
 @MainActor
 protocol NotificationPermissionRepository {
     func authorizationStatus() async -> NotificationPermissionStatus
+    func requestAuthorization() async throws -> Bool
 }

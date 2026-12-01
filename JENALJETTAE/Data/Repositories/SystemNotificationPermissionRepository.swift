@@ -12,6 +12,10 @@ import UserNotifications
 @MainActor
 final class SystemNotificationPermissionRepository: NotificationPermissionRepository {
 
+    func requestAuthorization() async throws -> Bool {
+        try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+    }
+
     func authorizationStatus() async -> NotificationPermissionStatus {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
 

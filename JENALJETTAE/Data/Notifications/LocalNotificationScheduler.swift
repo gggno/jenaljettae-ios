@@ -149,6 +149,15 @@ final class LocalNotificationScheduler {
         // 통합 알림을 여기서 삭제하면 다른 항목까지 취소되므로 reconcile(items:)에서 처리한다.
     }
 
+    // MARK: - Global Cancellation | 제날제때 예약 전체 취소
+    func cancelAllManagedNotifications() async {
+        let requests = await center.pendingNotificationRequests()
+        let managed = requests.filter {
+            $0.identifier.hasPrefix(itemPrefix) || $0.identifier.hasPrefix(groupPrefix) || $0.identifier.hasPrefix("jnt.test.")
+        }
+        center.removePendingNotificationRequests(withIdentifiers: managed.map(\.identifier))
+    }
+
     // MARK: - Pending Requests | 통합 알림에 포함된 항목도 조회 가능
     func pendingRequests(itemID: String? = nil) async -> [UNNotificationRequest] {
         let requests = await center.pendingNotificationRequests()

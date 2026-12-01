@@ -79,7 +79,8 @@ struct MainTabView: View {
             NavigationStack {
                 SettingsView(
                     themeRepository: UserDefaultsThemeRepository(),
-                    notificationPermissionRepository: SystemNotificationPermissionRepository()
+                    notificationPermissionRepository: SystemNotificationPermissionRepository(),
+                    managedItemRepository: SwiftDataManagedItemRepository(modelContext: modelContext)
                 )
             }
             .tabItem {
@@ -90,6 +91,7 @@ struct MainTabView: View {
         }
         .tint(AppColor.primaryForeground)
         .preferredColorScheme(appColorScheme)
+        .modifier(HomeNotificationRecoveryModifier(repository: SwiftDataManagedItemRepository(modelContext: modelContext)))
 
         // MARK: - Notification Navigation | 최초 실행 및 알림 이동 요청 감지
         .onChange(of: notificationRouter.pendingRequest, initial: true) { _, _ in
