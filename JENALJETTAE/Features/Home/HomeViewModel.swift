@@ -184,14 +184,34 @@ final class HomeViewModel: ObservableObject {
             ? selectedDate
             : (displayRange(for: item, in: selectedDate)?.start ?? item.startDate)
 
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let eventDay = calendar.startOfDay(for: date)
+        let endDay = calendar.startOfDay(for: item.endDate ?? item.startDate)
+
         let statusLabel: String
 
-        if (item.type == .coupon || item.type == .pass) && item.endDate != nil {
-            statusLabel = "예정"
-        } else if Calendar.current.isDateInToday(date) {
+        if eventDay < today {
+            switch item.type {
+            case .coupon:
+                statusLabel = "만료"
+
+            case .pass:
+                statusLabel = "종료"
+
+            case .subscription:
+                statusLabel = "지난 결제일"
+
+            case .schedule:
+                statusLabel = endDay < today ? "종료" : "진행중"
+            }
+
+        } else if calendar.isDateInToday(date) {
             statusLabel = "오늘"
-        } else if Calendar.current.isDateInTomorrow(date) {
+
+        } else if calendar.isDateInTomorrow(date) {
             statusLabel = "내일"
+
         } else {
             statusLabel = "예정"
         }
