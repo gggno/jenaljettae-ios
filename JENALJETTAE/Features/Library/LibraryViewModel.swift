@@ -66,6 +66,7 @@ final class LibraryViewModel: ObservableObject {
     // MARK: - Filtered Items | 상태·유형·검색어·정렬을 함께 적용
     var filteredItems: [ManagedItem] {
         let keyword = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let today = calendar.startOfDay(for: Date())
         return items.filter { item in
             let scopeMatches: Bool
             switch selectedScope {
@@ -104,8 +105,8 @@ final class LibraryViewModel: ObservableObject {
                 let lhsArchived = isArchived(lhs)
                 let rhsArchived = isArchived(rhs)
                 if lhsArchived != rhsArchived { return !lhsArchived }
-                let leftDate = relevantDate(for: lhs)
-                let rightDate = relevantDate(for: rhs)
+                let leftDate = relevantDate(for: lhs, today: today)
+                let rightDate = relevantDate(for: rhs, today: today)
                 if leftDate != rightDate { return lhsArchived ? leftDate > rightDate : leftDate < rightDate }
             }
             return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
@@ -150,7 +151,7 @@ final class LibraryViewModel: ObservableObject {
         case .subscription:
             if start > today { return dDay(to: start) }
             if start == today { return "오늘 구독 시작" }
-            if let billingDate = nextBillingDate(for: item), calendar.isDate(billingDate, inSameDayAs: today) { return "오늘 갱신 예정" }
+            if let billingDate = nextBillingDate(for: item, referenceDate: today), calendar.isDate(billingDate, inSameDayAs: today) { return "오늘 갱신 예정" }
             return "구독중"
         }
     }
@@ -164,8 +165,8 @@ final class LibraryViewModel: ObservableObject {
             return "이용권 · \(shortDate(item.endDate ?? item.startDate)) 종료"
         case .subscription:
             let today = calendar.startOfDay(for: Date())
-            if calendar.startOfDay(for: item.startDate) > today { return "정기 구독 · \(shortDate(item.startDate)) 시작" }
-            if let nextDate = nextBillingDate(for: item) { return "정기 구독 · 다음 결제 \(shortDate(nextDate))" }
+            if calendar.startOfDay(for: item.startDate) > today { return "정기 구독 · 첫 결제 예정 \(shortDate(item.startDate))" }
+            if let nextDate = nextBillingDate(for: item, referenceDate: today) { return "정기 구독 · 다음 결제 \(shortDate(nextDate))" }
             return "정기 구독 · \(shortDate(item.startDate)) 시작"
         case .schedule:
             let time = item.scheduleTimeMinutes.map { String(format: " %02d:%02d", $0 / 60, $0 % 60) } ?? ""
@@ -184,8 +185,7 @@ final class LibraryViewModel: ObservableObject {
     }
 
     // MARK: - Relevant Date | 날짜순 목록에서 비교할 날짜
-    private func relevantDate(for item: ManagedItem) -> Date {
-        let today = calendar.startOfDay(for: Date())
+    private func relevantDate(for item: ManagedItem, today: Date) -> Date {
         switch item.type {
         case .coupon, .pass:
             return item.endDate ?? item.startDate
@@ -193,15 +193,15 @@ final class LibraryViewModel: ObservableObject {
             if calendar.startOfDay(for: item.startDate) > today { return item.startDate }
             return item.endDate ?? item.startDate
         case .subscription:
-            return nextBillingDate(for: item) ?? item.startDate
+            // 시작 전과 시작 당일에는 최초 결제일을 날짜순 정렬에 사용한다.
+            if calendar.startOfDay(for: item.startDate) >= today { return item.startDate }
+            return nextBillingDate(for: item, referenceDate: today) ?? item.startDate
         }
     }
 
     // MARK: - Next Billing Date | 구독 반복 결제일 계산
-    private func nextBillingDate(for item: ManagedItem) -> Date? {
-        let today = calendar.startOfDay(for: Date())
-        if calendar.startOfDay(for: item.startDate) >= today { return item.startDate }
-        return item.subscriptionCycle?.upcomingBillingDates(from: item.startDate, count: 1, referenceDate: today).first
+    private func nextBillingDate(for item: ManagedItem, referenceDate: Date) -> Date? {
+        item.subscriptionCycle?.upcomingBillingDates(from: item.startDate, count: 1, referenceDate: referenceDate).first
     }
 
     // MARK: - Date Text | 날짜 및 D-day 표기

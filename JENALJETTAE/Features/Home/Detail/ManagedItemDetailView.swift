@@ -300,9 +300,13 @@ struct ManagedItemDetailView: View {
             durationCaption(for: item)
 
         case .subscription:
+            let calendar = Calendar.current
+            let today = calendar.startOfDay(for: Date())
+            let startsInFuture = calendar.startOfDay(for: item.startDate) > today
+
             HStack(alignment: .top, spacing: AppSpacing.medium) {
-                metric(label: "구독 시작일", value: dateText(item.startDate))
-                if let nextDate = nextBillingDate(for: item) {
+                metric(label: startsInFuture ? "첫 결제 예정일" : "구독 시작일", value: dateText(item.startDate))
+                if let nextDate = nextBillingDate(for: item, referenceDate: today) {
                     metric(label: "다음 결제일", value: dateText(nextDate))
                 }
             }
@@ -503,7 +507,7 @@ struct ManagedItemDetailView: View {
             }
 
             // 구독 시작일은 최초 결제일이므로, 이후 반복 결제일을 기준으로 계산
-            guard let nextDate = cycle.upcomingBillingDates(from: item.startDate, count: 1, referenceDate: today).first else { return nil }
+            guard let nextDate = nextBillingDate(for: item, referenceDate: today) else { return nil }
             to = calendar.startOfDay(for: nextDate)
 
             guard let nextMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: to)),
@@ -741,7 +745,7 @@ struct ManagedItemDetailView: View {
         case .subscription:
             if start > today { return ("구독 시작까지", dayCount(to: start)) }
             if start == today { return ("구독 시작일", "오늘 구독 시작") }
-            if let nextDate = nextBillingDate(for: item), Calendar.current.isDate(nextDate, inSameDayAs: today) {
+            if let nextDate = nextBillingDate(for: item, referenceDate: today), Calendar.current.isDate(nextDate, inSameDayAs: today) {
                 return ("구독 갱신 예정", "오늘 갱신 예정")
             }
             return ("구독 상태", "구독중")
@@ -760,10 +764,8 @@ struct ManagedItemDetailView: View {
         return difference > 0 ? "D-\(difference)" : "D+\(-difference)"
     }
 
-    private func nextBillingDate(for item: ManagedItem) -> Date? {
-        guard item.type == .subscription else { return nil }
-        if Calendar.current.startOfDay(for: item.startDate) >= Calendar.current.startOfDay(for: Date()) { return item.startDate }
-        return item.subscriptionCycle?.upcomingBillingDates(from: item.startDate, count: 1).first
+    private func nextBillingDate(for item: ManagedItem, referenceDate: Date) -> Date? {
+        item.subscriptionCycle?.upcomingBillingDates(from: item.startDate, count: 1, referenceDate: referenceDate).first
     }
 
     // MARK: - Text | 선택값은 trim 처리하고 공백이면 미표시
